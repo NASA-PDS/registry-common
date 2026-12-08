@@ -1,5 +1,13 @@
 # Changelog
 
+## [«unknown»](https://github.com/NASA-PDS/registry-common/tree/«unknown») (2026-12-08)
+
+[Full Changelog](https://github.com/NASA-PDS/registry-common/compare/v2.4.8...«unknown»)
+
+**Other closed issues:**
+
+- Upgrade to OpenJDK 21, Java 17 is EOL [\#308](https://github.com/NASA-PDS/registry-common/issues/308)
+
 ## [v2.4.8](https://github.com/NASA-PDS/registry-common/tree/v2.4.8) (2026-08-14)
 
 [Full Changelog](https://github.com/NASA-PDS/registry-common/compare/v2.4.7...v2.4.8)
