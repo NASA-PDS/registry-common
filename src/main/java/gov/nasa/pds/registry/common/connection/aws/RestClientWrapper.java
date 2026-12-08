@@ -44,13 +44,21 @@ import gov.nasa.pds.registry.common.RestClient;
 import gov.nasa.pds.registry.common.util.Backoff;
 
 public class RestClientWrapper implements RestClient {
-  // 10s, 20s, 40s, ... capped at 5 minutes, for throttling / service-unavailable responses
+  // 10s, 20s, 40s, ... capped at 5 minutes, for throttling / capacity / service-unavailable responses
   private static final Backoff THROTTLE_BACKOFF = new Backoff(10_000L, 300_000L, 0.25);
   // 1s, 2s, 4s, ... capped at 30 seconds, for I/O errors such as read timeouts
   private static final Backoff IO_BACKOFF = new Backoff(1_000L, 30_000L, 0.25);
 
   private static boolean isTransientStatus(int status) {
-    return status == 429 || status == 502 || status == 503 || status == 504;
+    // 507 is the OpenSearch Serverless indexing block returned when the maximum OCU capacity is reached
+    return status == 429 || status == 502 || status == 503 || status == 504 || status == 507;
+  }
+
+  // OpenSearch Serverless reports a server-side request timeout as HTTP 500 with this message
+  private static boolean isTransient(OpenSearchException ose) {
+    int status = ose.response().status();
+    if (isTransientStatus(status)) return true;
+    return status == 500 && ose.getMessage() != null && ose.getMessage().contains("Timeout while processing request");
   }
 
   private abstract class Retryable <R,T> {
@@ -70,7 +78,7 @@ public class RestClientWrapper implements RestClient {
               log.error ("Tried " + retry_limit + " to re-establish connection but cannot.");
               throw ose;
             }
-          } else if (isTransientStatus(ose.response().status())) {
+          } else if (isTransient(ose)) {
             retries++;
             if (retries >= retry_limit) {
               log.error("Tried " + retry_limit + " times to get past HTTP " + ose.response().status()
