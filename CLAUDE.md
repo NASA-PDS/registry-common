@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 This is a Java library providing common functionality for interacting with the PDS (Planetary Data System) Registry and Elasticsearch/OpenSearch. It serves as a shared dependency for registry components like Harvest and Registry Manager.
 
 **Key characteristics:**
-- Maven-based Java project (Java 17)
+- Maven-based Java project (Java 21)
 - Version: 2.3.0
 - Supports both Elasticsearch REST client (SDK v1) and OpenSearch Java SDK (SDK v2)
 - Provides abstraction layer for multiple connection types: direct, Cognito-authenticated, and EC2
